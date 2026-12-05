@@ -1,0 +1,19 @@
+# Blueprint do Render: o servidor Express (API do quiz). O front Angular é publicado no
+# Vercel, que encaminha /api/* para cá (ver vercel.json).
+services:
+  - type: web
+    name: myquest-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      # Chave do Google Gemini: preencha no painel do Render (nunca no repositório).
+      - key: GEMINI_API_KEY
+        sync: false
+      # Vercel + balanceador do Render: o IP do visitante está 2 proxies antes.
+      - key: TRUST_PROXY
+        value: "2"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "10"

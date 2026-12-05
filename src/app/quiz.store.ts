@@ -103,5 +103,8 @@ function load(): Saved | null {
 
 function errorMessage(error: HttpErrorResponse): string {
   const body = error.error as Partial<ApiErrorBody> | null;
-  return body?.error?.message ?? 'Não foi possível falar com o servidor. Tente novamente.';
+  return (
+    body?.error?.message ??
+    'Não foi possível falar com o servidor. Se ele estava parado, pode levar até um minuto para acordar: tente novamente em instantes.'
+  );
 }

@@ -7,6 +7,11 @@ export interface Config {
   timeoutMs: number;
   /** Quizzes que cada IP pode pedir por minuto. */
   rateLimitPerMinute: number;
+  /**
+   * Quantos proxies confiáveis ficam na frente do servidor (ex.: Vercel + Render = 2).
+   * Define de onde o Express tira o IP real usado no limite por minuto. 0 = nenhum.
+   */
+  trustProxy: number;
 }
 
 // O lite vem primeiro por ser muito mais rápido (poucos segundos contra quase um minuto).
@@ -22,6 +27,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .filter(Boolean),
     timeoutMs: positiveInt(env['GEMINI_TIMEOUT_MS'], 60_000),
     rateLimitPerMinute: positiveInt(env['RATE_LIMIT_PER_MINUTE'], 10),
+    trustProxy: positiveInt(env['TRUST_PROXY'], 0),
   };
 }
 
