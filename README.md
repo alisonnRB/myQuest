@@ -1,27 +1,62 @@
-# Projeto
+# myQuest
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.4.
+Gera quizzes de múltipla escolha sobre qualquer assunto, para estudar, usando o plano gratuito
+da API do Google Gemini.
 
-## Development server
+## Chave da API
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+1. Acesse <https://aistudio.google.com/apikey> e crie uma chave.
+2. Copie `.env.example` para `.env` e preencha `GEMINI_API_KEY`.
 
-## Code scaffolding
+A chave fica somente no servidor. O `.env` é ignorado pelo git: nunca faça commit dele.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Rodar com Docker
 
-## Build
+```bash
+docker compose up --build -d
+```
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Abra <http://localhost:4000>. Para parar: `docker compose down`.
 
-## Running unit tests
+Depois de alterar o `.env`, rode `docker compose up -d` de novo.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Desenvolvimento
 
-## Running end-to-end tests
+Requer Node 24 (veja `.nvmrc`).
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+```bash
+npm ci
+npm run dev        # API em :4000 e Angular em http://localhost:4200
+npm test           # testes da API e do frontend
+npm run typecheck
+npm run build && npm start   # versão de produção sem Docker
+```
 
-## Further help
+## Estrutura
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+| Pasta     | Conteúdo                                   |
+| --------- | ------------------------------------------ |
+| `src/`    | Frontend Angular + Tailwind                |
+| `server/` | API Express (TypeScript executado pelo Node) |
+| `shared/` | Tipos usados pelos dois lados              |
+
+## API
+
+`POST /api/quiz`
+
+```json
+{ "topic": "Fotossíntese", "difficulty": "facil" }
+```
+
+`difficulty` aceita `facil`, `medio` ou `dificil`. A resposta traz `topic`, `difficulty` e
+`questions`, cada uma com `question`, `options` (4), `correctIndex` e `explanation`.
+
+Erros seguem o formato `{ "error": { "code": "...", "message": "..." } }`.
+
+`GET /api/health` informa se o servidor está no ar e se há chave configurada.
+
+## Limites
+
+O plano gratuito do Gemini tem cota por minuto e por dia; confira a sua no AI Studio. Se um modelo
+falhar, a API tenta o próximo da lista `GEMINI_MODELS`. As perguntas são geradas por IA e podem
+conter erros: confira o que for importante.

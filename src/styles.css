@@ -1,22 +1,72 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import '@fontsource-variable/nunito';
+@import 'tailwindcss';
 
+@theme {
+  --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-script: 'Snell Roundhand', 'Dancing Script', 'URW Chancery L', 'Z003', cursive;
 
-* {
-    outline: none;
-    margin: none;
-    padding: none;
-    border: none;
-    color: white;
-    overflow: hidden;
+  --color-night: #111a2e;
+  --color-surface: #1b2742;
+  --color-raised: #25335a;
+  --color-line: #38477a;
+  --color-muted: #a9b2d6;
+  --color-ink: #f4f5fb;
+  --color-accent: #f8bb83;
+  --color-accent-strong: #ffcc9c;
+  --color-success: #7fcf6a;
+  --color-wrong: #f08080;
 }
 
-::-webkit-scrollbar {
-    background-color: transparent;
-    width: 3px;
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-night font-sans text-ink antialiased;
+    min-height: 100dvh;
+    background-image: radial-gradient(60rem 30rem at 50% -10rem, #2b3a66 0%, transparent 70%);
+    background-repeat: no-repeat;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
 }
 
-::-webkit-scrollbar-thumb {
-    background-color: #343959;
+@layer components {
+  .card {
+    @apply rounded-2xl border border-line/60 bg-surface shadow-xl shadow-black/20;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 font-bold transition-colors disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-night enabled:hover:bg-accent-strong;
+  }
+
+  .btn-ghost {
+    @apply border border-line text-ink hover:bg-raised;
+  }
 }

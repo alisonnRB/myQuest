@@ -1,0 +1,45 @@
+<article class="card p-4 sm:p-7">
+  <p class="text-sm font-bold tracking-wide text-accent uppercase">
+    Pergunta {{ number() }} de {{ total() }}
+  </p>
+  <h2 class="wrap-anywhere mt-2 text-lg font-extrabold sm:text-xl">{{ question().question }}</h2>
+
+  <ul class="mt-5 flex flex-col gap-3">
+    @for (option of question().options; track $index) {
+      @let status = state($index);
+      <li>
+        <button
+          type="button"
+          class="flex min-h-14 w-full items-center gap-3 rounded-xl border-2 p-2.5 text-left transition-colors disabled:cursor-default"
+          [class]="optionClasses[status]"
+          [disabled]="answer() !== null"
+          (click)="choose.emit($index)"
+        >
+          <span
+            aria-hidden="true"
+            class="flex size-9 shrink-0 items-center justify-center rounded-lg font-black"
+            [class]="badgeClasses[status]"
+          >
+            {{ status === 'right' ? '✓' : status === 'wrong' ? '✕' : letters[$index] }}
+          </span>
+          <span class="wrap-anywhere min-w-0">{{ option }}</span>
+          @if (status === 'right') {
+            <span class="sr-only">(resposta correta)</span>
+          } @else if (status === 'wrong') {
+            <span class="sr-only">(sua resposta, incorreta)</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+
+  @if (answer() !== null) {
+    @let right = answer() === question().correctIndex;
+    <div role="status" class="mt-4 rounded-xl bg-night/70 p-4">
+      <p class="font-extrabold" [class]="right ? 'text-success' : 'text-wrong'">
+        {{ right ? 'Você acertou!' : 'Não foi dessa vez.' }}
+      </p>
+      <p class="wrap-anywhere mt-1 text-muted">{{ question().explanation }}</p>
+    </div>
+  }
+</article>

@@ -1,0 +1,70 @@
+@if (store.quiz(); as quiz) {
+  <div class="mx-auto max-w-3xl lg:grid lg:max-w-none lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8">
+    <!-- No celular é uma barra fixa abaixo do cabeçalho; no desktop, uma coluna lateral. -->
+    <aside
+      class="sticky top-16 z-10 -mx-4 border-b border-line/50 bg-night/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:top-24 lg:order-2 lg:mx-0 lg:mt-8 lg:self-start lg:rounded-2xl lg:border lg:bg-surface lg:p-5"
+    >
+      <p class="flex justify-between gap-3 text-sm font-bold" aria-live="polite">
+        <span>{{ store.answered() }} de {{ store.total() }} respondidas</span>
+        <span class="text-right">{{ store.score() }} {{ store.score() === 1 ? 'acerto' : 'acertos' }}</span>
+      </p>
+      <progress
+        class="mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-raised [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-raised [&::-webkit-progress-value]:bg-accent"
+        aria-label="Progresso do quiz"
+        [max]="store.total()"
+        [value]="store.answered()"
+      ></progress>
+
+      <nav aria-label="Perguntas" class="mt-3 grid grid-cols-8 gap-1.5 sm:gap-2 lg:grid-cols-4">
+        @for (question of quiz.questions; track $index) {
+          <button
+            type="button"
+            class="h-9 rounded-lg border text-sm font-extrabold transition-colors lg:h-11"
+            [class]="navClass($index)"
+            [attr.aria-label]="navLabel($index)"
+            (click)="scrollTo($index)"
+          >
+            {{ $index + 1 }}
+          </button>
+        }
+      </nav>
+    </aside>
+
+    <section class="min-w-0 lg:order-1">
+      <div class="py-6 sm:py-8">
+        <h1 class="wrap-anywhere text-2xl font-black sm:text-3xl">{{ quiz.topic }}</h1>
+        <p class="mt-1 text-muted">Nível {{ labels[quiz.difficulty].toLowerCase() }}</p>
+      </div>
+
+      <div class="flex flex-col gap-5 sm:gap-6">
+        @for (question of quiz.questions; track question) {
+          <app-question-card
+            class="block scroll-mt-48 lg:scroll-mt-24"
+            [id]="'question-' + $index"
+            [question]="question"
+            [number]="$index + 1"
+            [total]="store.total()"
+            [answer]="store.answers()[$index] ?? null"
+            (choose)="store.answer($index, $event)"
+          />
+        }
+      </div>
+
+      @if (store.finished()) {
+        <div role="status" class="card mt-6 border-accent p-6 text-center sm:p-8">
+          <p class="text-muted">Resultado</p>
+          <p class="mt-1 text-5xl font-black text-accent">
+            {{ store.score() }}<span class="text-2xl text-muted">/{{ store.total() }}</span>
+          </p>
+          <p class="mt-3 text-balance">{{ message() }}</p>
+          <div class="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <button type="button" class="btn btn-ghost" (click)="store.restart()">Refazer</button>
+            <button type="button" class="btn btn-primary" (click)="store.show('form')">
+              Novo quiz
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  </div>
+}

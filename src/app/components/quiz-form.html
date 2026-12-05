@@ -1,0 +1,91 @@
+<section class="mx-auto max-w-xl pt-8 sm:pt-16">
+  @if (store.loading()) {
+    <div role="status" class="text-center">
+      <p class="text-xl font-extrabold text-balance sm:text-2xl">
+        Criando {{ count }} perguntas sobre
+        <span class="wrap-anywhere text-accent">{{ store.topic().trim() }}</span>…
+      </p>
+      <p class="mt-2 text-muted">Normalmente leva poucos segundos; às vezes, até um minuto.</p>
+    </div>
+
+    <div aria-hidden="true" class="card mt-8 animate-pulse p-5 sm:p-7">
+      <div class="h-5 w-3/4 rounded bg-raised"></div>
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="mt-4 h-14 rounded-xl bg-raised"></div>
+      }
+    </div>
+
+    <div class="mt-6 text-center">
+      <button type="button" class="btn btn-ghost" (click)="store.cancel()">Cancelar</button>
+    </div>
+  } @else {
+    <h1 class="text-center text-3xl font-black text-balance sm:text-5xl">
+      Estude <span class="text-accent">qualquer assunto</span>
+    </h1>
+    <p class="mt-3 text-center text-balance text-muted sm:text-lg">
+      Digite um tema e responda {{ count }} perguntas criadas por inteligência artificial.
+    </p>
+
+    @if (store.error(); as error) {
+      <p role="alert" class="mt-6 rounded-xl border border-wrong/60 bg-wrong/10 p-4 text-center">
+        {{ error }}
+      </p>
+    }
+
+    <form class="card mt-8 flex flex-col gap-6 p-5 sm:p-7" (submit)="submit($event)">
+      <div>
+        <label for="topic" class="mb-2 block font-bold">Tema</label>
+        <input
+          id="topic"
+          name="topic"
+          type="text"
+          autocomplete="off"
+          enterkeyhint="go"
+          placeholder="Ex.: Segunda Guerra Mundial"
+          class="min-h-13 w-full rounded-xl border border-line bg-night px-4 text-base placeholder:text-muted/70"
+          [attr.minlength]="minLength"
+          [attr.maxlength]="maxLength"
+          [value]="store.topic()"
+          (input)="store.topic.set($any($event.target).value)"
+        />
+      </div>
+
+      <fieldset>
+        <legend class="mb-2 font-bold">Dificuldade</legend>
+        <div class="grid grid-cols-3 gap-1 rounded-xl border border-line bg-night p-1">
+          @for (level of difficulties; track level) {
+            <label
+              class="flex min-h-11 cursor-pointer items-center justify-center rounded-lg font-bold text-muted transition-colors hover:text-ink has-checked:bg-accent has-checked:text-night has-focus-visible:outline-3 has-focus-visible:outline-ink"
+            >
+              <input
+                type="radio"
+                name="difficulty"
+                class="sr-only"
+                [value]="level"
+                [checked]="store.difficulty() === level"
+                (change)="store.difficulty.set(level)"
+              />
+              {{ labels[level] }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary min-h-13 text-lg" [disabled]="!valid">
+        Gerar quiz
+      </button>
+    </form>
+
+    <div class="mt-6 flex flex-wrap justify-center gap-2">
+      @for (suggestion of suggestions; track suggestion) {
+        <button
+          type="button"
+          class="min-h-10 rounded-full border border-line px-4 text-sm text-muted transition-colors hover:border-accent hover:text-ink"
+          (click)="store.topic.set(suggestion)"
+        >
+          {{ suggestion }}
+        </button>
+      }
+    </div>
+  }
+</section>

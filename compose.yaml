@@ -1,0 +1,12 @@
+services:
+  myquest:
+    build: .
+    image: myquest
+    env_file: .env
+    environment:
+      PORT: 4000
+    ports:
+      # Só a própria máquina acessa. Para testar pelo celular na mesma rede,
+      # defina BIND_ADDRESS=0.0.0.0 (quem estiver na rede poderá usar sua cota).
+      - '${BIND_ADDRESS:-127.0.0.1}:${HOST_PORT:-4000}:4000'
+    restart: unless-stopped
